@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meta Ads Carousel – Haeger AquaClean Pro</title>
+  <style>
+    /* ─── Reset & base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    /* ─── Page title ─── */
+    .page-title {
+      font-size: 13px;
+      color: #65676b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+
+    /* ─── Facebook post card ─── */
+    .fb-post {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.15), 0 0 0 1px rgba(0,0,0,.05);
+      width: 100%;
+      max-width: 500px;
+      overflow: hidden;
+    }
+
+    /* ─── Post header ─── */
+    .post-header {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+    .avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a73e8, #0d47a1);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 14px;
+      flex-shrink: 0;
+    }
+    .post-meta { flex: 1; }
+    .page-name { font-size: 14px; font-weight: 600; color: #050505; }
+    .sponsored {
+      font-size: 12px; color: #65676b;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .sponsored::after {
+      content: "·";
+      margin: 0 2px;
+    }
+    .sponsored span { color: #65676b; }
+
+    /* ─── Post copy ─── */
+    .post-copy {
+      padding: 0 16px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #050505;
+    }
+    .post-copy strong { color: #1877f2; }
+
+    /* ─── Carousel wrapper ─── */
+    .carousel-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+    .carousel-track {
+      display: flex;
+      transition: transform .35s cubic-bezier(.4,0,.2,1);
+      will-change: transform;
+    }
+
+    /* ─── Individual card ─── */
+    .card {
+      flex: 0 0 calc(100% - 48px);
+      width: calc(100% - 48px);
+      max-width: 340px;
+      border-right: 1px solid #e4e6eb;
+      background: #fff;
+      cursor: pointer;
+    }
+    .card-image {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: #f0f2f5;
+    }
+    .card-image-placeholder {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-image-placeholder .bg-icon {
+      font-size: 80px;
+      opacity: .12;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .card-image-placeholder .badge {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: #e74c3c;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .card-image-placeholder .main-label {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 0 16px;
+    }
+    .card-image-placeholder .icon-large {
+      font-size: 52px;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .card-image-placeholder .label-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,.4);
+      line-height: 1.2;
+    }
+    .card-image-placeholder .label-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,.85);
+      margin-top: 4px;
+      text-shadow: 0 1px 2px rgba(0,0,0,.3);
+    }
+
+    /* gradient themes per card */
+    .theme-1 { background: linear-gradient(145deg, #0d47a1, #1565c0, #1e88e5); }
+    .theme-2 { background: linear-gradient(145deg, #00695c, #00897b, #26a69a); }
+    .theme-3 { background: linear-gradient(145deg, #1565c0, #1976d2, #42a5f5); }
+    .theme-4 { background: linear-gradient(145deg, #4a148c, #6a1b9a, #8e24aa); }
+    .theme-5 { background: linear-gradient(145deg, #e65100, #ef6c00, #fb8c00); }
+    .theme-6 { background: linear-gradient(145deg, #1b5e20, #2e7d32, #43a047); }
+
+    /* ─── Card footer (CTA bar) ─── */
+    .card-footer {
+      padding: 10px 12px;
+      border-top: 1px solid #e4e6eb;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-text { flex: 1; min-width: 0; }
+    .card-headline {
+      font-size: 13px;
+      font-weight: 600;
+      color: #050505;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+    .card-description {
+      font-size: 12px;
+      color: #65676b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .card-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e74c3c;
+      white-space: nowrap;
+    }
+    .cta-btn {
+      flex-shrink: 0;
+      background: #e7f3ff;
+      color: #1877f2;
+      border: 1px solid #1877f2;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s;
+    }
+    .cta-btn:hover { background: #d0e8ff; }
+
+    /* ─── Arrow buttons ─── */
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #fff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 10;
+      transition: box-shadow .15s;
+    }
+    .arrow:hover { box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+    .arrow-left  { left: 8px; }
+    .arrow-right { right: 8px; }
+    .arrow svg { width: 16px; height: 16px; fill: #050505; }
+
+    /* ─── Dots ─── */
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 0 4px;
+    }
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #bec3c9;
+      transition: background .2s, transform .2s;
+      cursor: pointer;
+    }
+    .dot.active {
+      background: #1877f2;
+      transform: scale(1.3);
+    }
+
+    /* ─── Post actions ─── */
+    .post-actions {
+      display: flex;
+      border-top: 1px solid #e4e6eb;
+      margin: 8px 16px 0;
+      padding: 4px 0;
+    }
+    .action-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: #65676b;
+      border: none;
+      background: none;
+      transition: background .15s;
+    }
+    .action-btn:hover { background: #f0f2f5; }
+    .action-btn svg { width: 18px; height: 18px; }
+
+    /* ─── Specs table below ─── */
+    .specs-section {
+      width: 100%;
+      max-width: 500px;
+      margin-top: 32px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.15);
+      padding: 20px 24px;
+    }
+    .specs-section h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #050505;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #1877f2;
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f2f5;
+      gap: 12px;
+    }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-label { font-size: 13px; color: #65676b; flex: 0 0 45%; }
+    .spec-value { font-size: 13px; color: #050505; font-weight: 600; text-align: right; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 420px) {
+      .card { flex: 0 0 calc(100% - 32px); width: calc(100% - 32px); }
+    }
+  </style>
+</head>
+<body>
+
+  <p class="page-title">Meta Ads · Carrosel de Conversão · Haeger AquaClean Pro</p>
+
+  <!-- ═══════════════════════════════════════════════
+       Facebook Post Mockup
+  ════════════════════════════════════════════════ -->
+  <div class="fb-post">
+
+    <!-- Header -->
+    <div class="post-header">
+      <div class="avatar">H</div>
+      <div class="post-meta">
+        <div class="page-name">Haeger Store Portugal</div>
+        <div class="sponsored">Patrocinado <span>·</span> <svg width="12" height="12" viewBox="0 0 16 16" fill="#65676b"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm0 1.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM8 5a.75.75 0 1 1 0 1.5A.75.75 0 0 1 8 5zm0 3a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-1.5 0v-3A.75.75 0 0 1 8 8z"/></svg></div>
+      </div>
+    </div>
+
+    <!-- Post copy -->
+    <div class="post-copy">
+      🧹 Chega de sujidade difícil! A <strong>Haeger AquaClean Pro</strong> aspira <em>e</em> lava ao mesmo tempo — carpetes, sofás e muito mais, com tecnologia de <strong>filtro de água</strong> para uma limpeza profissional em casa. Aproveita a promoção de hoje! ⬇️
+    </div>
+
+    <!-- Carousel -->
+    <div class="carousel-wrapper" id="carousel">
+      <div class="carousel-track" id="track">
+
+        <!-- ── Slide 1 · Hero ── -->
+        <div class="card">
+          <div class="card-image-placeholder theme-1">
+            <span class="bg-icon">🌊</span>
+            <div class="badge">Novidade</div>
+            <div class="main-label">
+              <span class="icon-large">🧹</span>
+              <div class="label-title">Haeger AquaClean Pro</div>
+              <div class="label-sub">Aspira & Lava em 1 Passo</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-text">
+              <div class="card-headline">Haeger AquaClean Pro</div>
+              <div class="card-description">haegerstore.pt</div>
+            </div>
+            <button class="cta-btn" onclick="window.open('https://haegerstore.pt/aspiradores-sem-saco/977-maquina-de-lavagem-multifuncoes-haeger-aquaclean-pro-carpetes-e-sofas-profundamente-limpos-filtro-de-agua-aspira-e-lava.html')">Comprar Agora</button>
+          </div>
+        </div>
+
+        <!-- ── Slide 2 · Aspira ── -->
+        <div class="card">
+          <div class="card-image-placeholder theme-2">
+            <span class="bg-icon">💨</span>
+            <div class="main-label">
+              <span class="icon-large">💨</span>
+              <div class="label-title">Sucção Potente</div>
+              <div class="label-sub">Elimina pó, ácaros e alergénios com alta potência de aspiração</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-text">
+              <div class="card-headline">Aspiração de Alta Potência</div>
+              <div class="card-description">Remove pó, ácaros e alergénios</div>
+            </div>
+            <button class="cta-btn" onclick="window.open('https://haegerstore.pt/aspiradores-sem-saco/977-maquina-de-lavagem-multifuncoes-haeger-aquaclean-pro-carpetes-e-sofas-profundamente-limpos-filtro-de-agua-aspira-e-lava.html')">Ver Produto</button>
+          </div>
+        </div>
+
+        <!-- ── Slide 3 · Lava ── -->
+        <div class="card">
+          <div class="card-image-placeholder theme-3">
+            <span class="bg-icon">🫧</span>
+            <div class="main-label">
+              <span class="icon-large">🫧</span>
+              <div class="label-title">Lavagem Profunda</div>
+              <div class="label-sub">Injeta água e detergente para uma limpeza a fundo sem esforço</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-text">
+              <div class="card-headline">Lava em Profundidade</div>
+              <div class="card-description">Água + detergente integrados</div>
+            </div>
+            <button class="cta-btn" onclick="window.open('https://haegerstore.pt/aspiradores-sem-saco/977-maquina-de-lavagem-multifuncoes-haeger-aquaclean-pro-carpetes-e-sofas-profundamente-limpos-filtro-de-agua-aspira-e-lava.html')">Ver Produto</button>
+          </div>
+        </div>
+
+        <!-- ── Slide 4 · Filtro de Água ── -->
+        <div class="card">
+          <div class="card-image-placeholder theme-4">
+            <span class="bg-icon">💧</span>
+            <div class="main-label">
+              <span class="icon-large">💧</span>
+              <div class="label-title">Filtro de Água</div>
+              <div class="label-sub">Captura 99,9% das partículas — sem saco, sem desperdício</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-text">
+              <div class="card-headline">Filtro de Água Avançado</div>
+              <div class="card-description">99,9% das partículas retidas</div>
+            </div>
+            <button class="cta-btn" onclick="window.open('https://haegerstore.pt/aspiradores-sem-saco/977-maquina-de-lavagem-multifuncoes-haeger-aquaclean-pro-carpetes-e-sofas-profundamente-limpos-filtro-de-agua-aspira-e-lava.html')">Ver Produto</button>
+          </div>
+        </div>
+
+        <!-- ── Slide 5 · Carpetes & Sofás ── -->
+        <div class="card">
+          <div class="card-image-placeholder theme-5">
+            <span class="bg-icon">🛋️</span>
+            <div class="main-label">
+              <span class="icon-large">🛋️</span>
+              <div class="label-title">Carpetes & Sofás</div>
+              <div class="label-sub">Acessórios dedicados para cada superfície da tua casa</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-text">
+              <div class="card-headline">Para Todas as Superfícies</div>
+              <div class="card-description">Carpetes, sofás, estofos e mais</div>
+            </div>
+            <button class="cta-btn" onclick="window.open('https://haegerstore.pt/aspiradores-sem-saco/977-maquina-de-lavagem-multifuncoes-haeger-aquaclean-pro-carpetes-e-sofas-profundamente-limpos-filtro-de-agua-aspira-e-lava.html')">Ver Produto</button>
+          </div>
+        </div>
+
+        <!-- ── Slide 6 · CTA / Oferta ── -->
+        <div class="card">
+          <div class="card-image-placeholder theme-6">
+            <span class="bg-icon">🛒</span>
+            <div class="badge">Oferta Especial</div>
+            <div class="main-label">
+              <span class="icon-large">🎁</span>
+              <div class="label-title">Garante o Teu!</div>
+              <div class="label-sub">Envio rápido · Garantia incluída · Pagamento seguro</div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-text">
+              <div class="card-headline">Encomenda Já na Haeger Store</div>
+              <div class="card-description">haegerstore.pt · Envio para PT</div>
+            </div>
+            <button class="cta-btn" onclick="window.open('https://haegerstore.pt/aspiradores-sem-saco/977-maquina-de-lavagem-multifuncoes-haeger-aquaclean-pro-carpetes-e-sofas-profundamente-limpos-filtro-de-agua-aspira-e-lava.html')">Comprar Agora</button>
+          </div>
+        </div>
+
+      </div><!-- /track -->
+
+      <!-- Arrows -->
+      <button class="arrow arrow-left" id="prev" aria-label="Anterior">
+        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      </button>
+      <button class="arrow arrow-right" id="next" aria-label="Próximo">
+        <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+      </button>
+    </div><!-- /carousel-wrapper -->
+
+    <!-- Dots -->
+    <div class="dots" id="dots"></div>
+
+    <!-- Post actions -->
+    <div class="post-actions">
+      <button class="action-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#65676b" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+        Gosto
+      </button>
+      <button class="action-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#65676b" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Comentar
+      </button>
+      <button class="action-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#65676b" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Partilhar
+      </button>
+    </div>
+
+  </div><!-- /fb-post -->
+
+  <!-- ═══════════════════════════════════════════════
+       Specs / Briefing block
+  ════════════════════════════════════════════════ -->
+  <div class="specs-section">
+    <h2>Briefing do Carrosel · Haeger AquaClean Pro</h2>
+    <div class="spec-row">
+      <span class="spec-label">Objetivo da campanha</span>
+      <span class="spec-value">Conversões (Compras)</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Formato</span>
+      <span class="spec-value">Carrosel (6 cards)</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Plataformas</span>
+      <span class="spec-value">Facebook · Instagram</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Card 1</span>
+      <span class="spec-value">Hero – Produto completo</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Card 2</span>
+      <span class="spec-value">Funcionalidade: Aspira</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Card 3</span>
+      <span class="spec-value">Funcionalidade: Lava</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Card 4</span>
+      <span class="spec-value">Diferencial: Filtro de Água</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Card 5</span>
+      <span class="spec-value">Uso: Carpetes & Sofás</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Card 6</span>
+      <span class="spec-value">CTA Final – Oferta Especial</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Tamanho imagem recomendado</span>
+      <span class="spec-value">1080 × 1080 px (1:1)</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Headline (máx.)</span>
+      <span class="spec-value">40 caracteres</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">Descrição (máx.)</span>
+      <span class="spec-value">30 caracteres</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">CTA Button</span>
+      <span class="spec-value">Comprar Agora / Ver Produto</span>
+    </div>
+    <div class="spec-row">
+      <span class="spec-label">URL destino</span>
+      <span class="spec-value">haegerstore.pt/…/977-…html</span>
+    </div>
+  </div>
+
+  <script>
+    const track   = document.getElementById('track');
+    const dotsEl  = document.getElementById('dots');
+    const cards   = track.querySelectorAll('.card');
+    const total   = cards.length;
+    let current   = 0;
+
+    // Build dots
+    cards.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.addEventListener('click', () => goTo(i));
+      dotsEl.appendChild(d);
+    });
+
+    function getCardWidth() {
+      return cards[0].getBoundingClientRect().width;
+    }
+
+    function goTo(index) {
+      current = Math.max(0, Math.min(index, total - 1));
+      track.style.transform = `translateX(-${current * getCardWidth()}px)`;
+      dotsEl.querySelectorAll('.dot').forEach((d, i) => {
+        d.classList.toggle('active', i === current);
+      });
+    }
+
+    document.getElementById('prev').addEventListener('click', () => goTo(current - 1));
+    document.getElementById('next').addEventListener('click', () => goTo(current + 1));
+
+    // Keyboard navigation
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft')  goTo(current - 1);
+      if (e.key === 'ArrowRight') goTo(current + 1);
+    });
+
+    // Touch swipe
+    let touchStartX = 0;
+    track.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    track.addEventListener('touchend',   e => {
+      const diff = touchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 40) goTo(diff > 0 ? current + 1 : current - 1);
+    });
+
+    // Recalculate on resize
+    window.addEventListener('resize', () => goTo(current));
+  </script>
+</body>
+</html>
